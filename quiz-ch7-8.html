@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Quiz - Chapters 7-8</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+    
+    <div class="container quiz-container">
+        <div class="quiz-header">
+            <h1>📘 Chapters 7-8 Quiz</h1>
+            <p>Test your knowledge</p>
+        </div>
+        
+        <div class="progress-text">
+            Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 10%"></div>
+        </div>
+        
+        <div id="quizContent">
+            <!-- Questions will be loaded here -->
+        </div>
+        
+        <div id="resultsContent" class="hidden">
+            <!-- Results will be shown here -->
+        </div>
+    </div>
+    
+    <script>
+        // Quiz Questions for Chapters 7-8
+        const quizQuestions = [
+            {
+                question: "According to the source material, what is the primary recommended use case for Podman Compose?",
+                options: [
+                    "Managing large-scale production environments with automated load balancing.",
+                    "Building single container images from a Dockerfile.",
+                    "Configuring repeatable development and automated testing environments on a local machine.",
+                    "Orchestrating containers across a multi-node cluster for high availability."
+                ],
+                correct: 2,
+                explanation: "Podman Compose is primarily recommended for configuring repeatable development and automated testing environments on a local machine."
+            },
+            {
+                question: "In a Kubernetes Deployment object, what is the purpose of the `RollingUpdate` strategy?",
+                options: [
+                    "To roll back the application to a previous stable version automatically if an error is detected.",
+                    "To delete all old pods simultaneously before creating any new ones.",
+                    "To ensure gradual, zero-downtime application updates by replacing old pods with new ones incrementally.",
+                    "To create a duplicate set of pods with the new version and then switch traffic over all at once."
+                ],
+                correct: 2,
+                explanation: "RollingUpdate ensures gradual, zero-downtime application updates by replacing old pods with new ones incrementally."
+            },
+            {
+                question: "How does Podman Compose differ from Docker Compose in its interaction with the container runtime?",
+                options: [
+                    "Podman Compose translates Compose files into Podman CLI commands, avoiding the need for a running API service.",
+                    "Both Podman Compose and Docker Compose use an identical interaction model involving a daemon's REST API.",
+                    "Podman Compose communicates directly with the Podman API socket, while Docker Compose uses the command-line interface.",
+                    "Podman Compose can only manage rootless containers, whereas Docker Compose only manages rootful containers."
+                ],
+                correct: 0,
+                explanation: "Podman Compose translates Compose files into Podman CLI commands, avoiding the need for a running API service."
+            },
+            {
+                question: "In OpenShift/Kubernetes, what is the function of a Service object?",
+                options: [
+                    "To expose an application to external users via a public DNS hostname.",
+                    "To define a logical set of pods and a policy for accessing them, providing a stable internal IP address.",
+                    "To package an application and its dependencies into a runnable container image.",
+                    "To ensure a specified number of pod replicas are running at all times."
+                ],
+                correct: 1,
+                explanation: "A Service defines a logical set of pods and a policy for accessing them, providing a stable internal IP address."
+            },
+            {
+                question: "If you want to use a volume in Podman Compose that was created manually with `podman volume create my-volume`, how must you define it in the `compose.yaml` file?",
+                options: [
+                    "Define it in the top-level `volumes` section with `external: true`.",
+                    "Use a bind mount syntax, providing the full path to the volume on the host.",
+                    "Simply list `my-volume:/path/in/container` under the service's `volumes` key without a top-level definition.",
+                    "Define it in the top-level `volumes` section with `managed: false`."
+                ],
+                correct: 0,
+                explanation: "External volumes must be defined in the top-level `volumes` section with `external: true`."
+            },
+            {
+                question: "What is the smallest deployable unit that can be created and managed by Kubernetes?",
+                options: [
+                    "A Service",
+                    "A Pod",
+                    "A Container",
+                    "A Deployment"
+                ],
+                correct: 1,
+                explanation: "A Pod is the smallest deployable unit in Kubernetes."
+            },
+            {
+                question: "What is the recommended file name for a Compose file according to the Compose Specification?",
+                options: [
+                    "docker-compose.yaml",
+                    "compose.yaml",
+                    "services.yaml",
+                    "podman-compose.yml"
+                ],
+                correct: 1,
+                explanation: "The recommended file name is compose.yaml according to the Compose Specification."
+            },
+            {
+                question: "When using the `oc` command-line utility, which options are used to generate a YAML definition for a resource without actually creating it in the cluster?",
+                options: [
+                    "--test -o yaml",
+                    "--dry-run=client -o yaml",
+                    "--simulate --format=yaml",
+                    "--export --to-file=definition.yaml"
+                ],
+                correct: 1,
+                explanation: "The `--dry-run=client -o yaml` options generate a YAML definition without creating the resource."
+            },
+            {
+                question: "In a Podman Compose file, what does the `depends_on` property control?",
+                options: [
+                    "It ensures that containers share the same network namespace.",
+                    "It links environment variables between different services.",
+                    "It mounts a volume from one container into another.",
+                    "It specifies the startup order of services, ensuring dependencies start first."
+                ],
+                correct: 3,
+                explanation: "The `depends_on` property specifies the startup order of services, ensuring dependencies start first."
+            },
+            {
+                question: "Why are 'bare pods' (pods not managed by a controller) rarely used for deploying applications in Kubernetes?",
+                options: [
+                    "They are not automatically rescheduled to a new node if their current node fails.",
+                    "They cannot contain more than one container.",
+                    "They do not have their own IP address and cannot be networked.",
+                    "Their configuration fields, such as environment variables, are mutable and can be changed live."
+                ],
+                correct: 0,
+                explanation: "Bare pods are not automatically rescheduled to a new node if their current node fails."
+            },
+            {
+                question: "If a `compose.yaml` file is executed from the `/home/dev/project` directory and does not define any networks, what will be the name of the default network created by Podman Compose?",
+                options: [
+                    "project_default",
+                    "default",
+                    "podman_default_network",
+                    "dev_default"
+                ],
+                correct: 0,
+                explanation: "The default network name is based on the project directory name, so it would be `project_default`."
+            },
+            {
+                question: "Which OpenShift object is specifically designed to expose a service for access from outside the Kubernetes cluster by providing a public DNS host name?",
+                options: [
+                    "A Route",
+                    "A Deployment",
+                    "A NodePort Service",
+                    "A ClusterIP Service"
+                ],
+                correct: 0,
+                explanation: "A Route is designed to expose a service externally by providing a public DNS host name."
+            },
+            {
+                question: "What happens if two services in a Podman Compose file are defined to use two different, un-bridged networks (e.g., `frontend` on `app-net` and `db` on `db-net`)?",
+                options: [
+                    "They can communicate with each other, but with higher latency.",
+                    "The `frontend` service cannot communicate directly with the `db` service.",
+                    "Podman Compose will automatically create a bridge between the two networks.",
+                    "The Compose file will fail to execute and will return an error."
+                ],
+                correct: 1,
+                explanation: "Services on different, un-bridged networks cannot communicate directly with each other."
+            },
+            {
+                question: "How do Kubernetes Services discover which pods to send traffic to?",
+                options: [
+                    "By using a `selector` that matches `labels` applied to the target pods.",
+                    "By monitoring the pod's container port number.",
+                    "By referencing the pod names directly in the Service definition.",
+                    "By automatically targeting all pods within the same namespace."
+                ],
+                correct: 0,
+                explanation: "Kubernetes Services use a `selector` that matches `labels` applied to the target pods."
+            },
+            {
+                question: "What is the function of the `podman generate kube` command?",
+                options: [
+                    "It generates a `compose.yaml` file from existing Podman containers and pods.",
+                    "It deploys existing Podman containers directly into a Kubernetes cluster.",
+                    "It generates a Kubernetes YAML file based on existing Podman resources like containers and pods.",
+                    "It creates a Podman pod that is compatible with the Kubernetes runtime."
+                ],
+                correct: 2,
+                explanation: "The `podman generate kube` command generates a Kubernetes YAML file based on existing Podman resources."
+            },
+            {
+                question: "What is the difference between a declarative and an imperative approach to creating resources in OpenShift?",
+                options: [
+                    "Declarative defines the desired state in a file (e.g., YAML), while imperative uses direct commands to create objects.",
+                    "Declarative uses `oc create`, while imperative uses `oc apply`.",
+                    "Declarative is used for creating Pods, while imperative is used for creating Deployments.",
+                    "The declarative approach is faster for testing, while the imperative approach allows for version control."
+                ],
+                correct: 0,
+                explanation: "Declarative defines the desired state in a file, while imperative uses direct commands to create objects."
+            },
+            {
+                question: "Which top-level key in a `compose.yaml` file is used to define the individual containers of the application?",
+                options: [
+                    "containers",
+                    "apps",
+                    "services",
+                    "deployments"
+                ],
+                correct: 2,
+                explanation: "The `services` key is used to define the individual containers of the application."
+            },
+            {
+                question: "What role does a Kubernetes controller, such as a Deployment, play in the system?",
+                options: [
+                    "It provides a user interface for developers to interact with the cluster.",
+                    "It stores sensitive information like passwords and API keys for pods to use.",
+                    "It acts as a network firewall, controlling traffic between pods.",
+                    "It continuously watches the system state and takes action to match it to a desired state declared by the user."
+                ],
+                correct: 3,
+                explanation: "A Kubernetes controller continuously watches the system state and takes action to match it to the desired state."
+            },
+            {
+                question: "In a Podman Compose file, how would you mount the `./local/data` directory from your host machine into the `/var/data` directory within a container?",
+                options: [
+                    "Under the service's `bind_mounts` key, add the entry `- ./local/data:/var/data`.",
+                    "Under the service's `volumes` key, add the entry `- ./local/data:/var/data`.",
+                    "Under the service's `environment` key, set a variable like `DATA_PATH=./local/data`.",
+                    "Create a top-level volume named `local-data` and set its source path."
+                ],
+                correct: 1,
+                explanation: "Use the service's `volumes` key with the entry `- ./local/data:/var/data`."
+            },
+            {
+                question: "Which `oc` command is used to create a Service imperatively for a specific, existing pod?",
+                options: [
+                    "oc create service <service-name> --for-pod=<pod-name>",
+                    "oc expose pod <pod-name>",
+                    "oc run service <service-name> --target-pod=<pod-name>",
+                    "oc connect pod <pod-name> --to-service=<service-name>"
+                ],
+                correct: 1,
+                explanation: "The `oc expose pod <pod-name>` command creates a Service for an existing pod."
+            },
+            {
+                question: "What is the command to stop the running containers and remove the containers, networks, and volumes defined in a `compose.yaml` file?",
+                options: [
+                    "podman-compose rm -v",
+                    "podman-compose reset",
+                    "podman-compose stop",
+                    "podman-compose down"
+                ],
+                correct: 3,
+                explanation: "The `podman-compose down` command stops and removes containers, networks, and volumes."
+            },
+            {
+                question: "In OpenShift, a 'Project' is a resource that groups related objects. What is the equivalent resource in standard Kubernetes?",
+                options: [
+                    "A Context",
+                    "A Resource Group",
+                    "A Namespace",
+                    "A Cluster"
+                ],
+                correct: 2,
+                explanation: "A Namespace in Kubernetes is equivalent to a Project in OpenShift."
+            },
+            {
+                question: "Which Service type in Kubernetes is designed for pod-to-pod communication and is only accessible from within the cluster?",
+                options: [
+                    "ClusterIP",
+                    "NodePort",
+                    "ExternalName",
+                    "LoadBalancer"
+                ],
+                correct: 0,
+                explanation: "ClusterIP is designed for internal pod-to-pod communication within the cluster."
+            },
+            {
+                question: "Which `oc` command would you use to get detailed information about the valid fields for a specific object, for example, `pod.metadata.name`?",
+                options: [
+                    "oc get pod <pod-name> -o full",
+                    "oc describe pod <pod-name>",
+                    "oc explain pod.metadata.name",
+                    "oc api-resources --kind=Pod"
+                ],
+                correct: 2,
+                explanation: "The `oc explain pod.metadata.name` command provides detailed information about object fields."
+            },
+            {
+                question: "What is the purpose of the `spec.template` section within a Kubernetes Deployment definition?",
+                options: [
+                    "It defines the update strategy, such as RollingUpdate or Recreate.",
+                    "It contains the blueprint or specification for the Pods that the Deployment will create and manage.",
+                    "It defines the labels used by the Deployment's selector to find its pods.",
+                    "It specifies the number of replicas the Deployment should maintain."
+                ],
+                correct: 1,
+                explanation: "The `spec.template` section contains the blueprint for the Pods that the Deployment will create."
+            },
+            {
+                question: "What command would be used to install Podman Compose as a Python package?",
+                options: [
+                    "pip3 install podman-compose",
+                    "yum install podman-compose",
+                    "podman plugin install compose",
+                    "python3 setup.py install --package=podman-compose"
+                ],
+                correct: 0,
+                explanation: "Use `pip3 install podman-compose` to install Podman Compose as a Python package."
+            },
+            {
+                question: "When creating a deployment imperatively with `oc create deployment`, how do you specify the number of replicas?",
+                options: [
+                    "Using the `--replicas=3` flag.",
+                    "Using the `--count=3` flag.",
+                    "By piping the output to `oc scale --replicas=3`.",
+                    "Using the `--scale=3` flag."
+                ],
+                correct: 0,
+                explanation: "Use the `--replicas=3` flag to specify the number of replicas."
+            },
+            {
+                question: "What is a key reason provided for preferring Kubernetes or OpenShift over Podman Compose for production environments?",
+                options: [
+                    "Podman Compose cannot manage more than two containers at once.",
+                    "Kubernetes has a command-line interface, whereas Podman Compose does not.",
+                    "Kubernetes and OpenShift support multi-node container distribution and management.",
+                    "Podman Compose does not support YAML for configuration."
+                ],
+                correct: 2,
+                explanation: "Kubernetes and OpenShift support multi-node container distribution and management, making them better for production."
+            },
+            {
+                question: "In a Compose file, how are secrets and configs made available to a container?",
+                options: [
+                    "They are passed as command-line arguments to the container's entrypoint.",
+                    "They are mounted as a file within the container.",
+                    "They are injected as environment variables.",
+                    "They are stored in a temporary network socket."
+                ],
+                correct: 1,
+                explanation: "Secrets and configs are mounted as a file within the container."
+            },
+            {
+                question: "Which `oc` command would you use to view the logs from a container running in a pod named `my-app-pod`?",
+                options: [
+                    "oc logs my-app-pod",
+                    "oc get events --for-pod=my-app-pod",
+                    "oc describe pod my-app-pod",
+                    "oc status pod my-app-pod"
+                ],
+                correct: 0,
+                explanation: "The `oc logs my-app-pod` command displays the logs from a container in the pod."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let answered = false;
+
+        function initQuiz() {
+            document.getElementById('totalQuestions').textContent = quizQuestions.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const question = quizQuestions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            
+            const progress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            let html = `
+                <div class="question-card">
+                    <div class="question-number">Question ${currentQuestionIndex + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+            `;
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const selectedClass = userAnswers[currentQuestionIndex] === index ? 'selected' : '';
+                html += `
+                    <div class="option ${selectedClass}" onclick="selectOption(${index})" data-index="${index}">
+                        <div class="option-letter">${letters[index]}</div>
+                        <div class="option-text">${option}</div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+                <div class="navigation">
+                    <button class="btn-nav btn-prev" onclick="prevQuestion()" ${currentQuestionIndex === 0 ? 'disabled' : ''}>
+                        ← Previous
+                    </button>
+                    <button class="btn-nav btn-next" onclick="nextQuestion()" id="nextBtn">
+                        ${currentQuestionIndex === quizQuestions.length - 1 ? 'Show Results' : 'Next →'}
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('quizContent').innerHTML = html;
+            
+            // If already answered, show feedback
+            if (userAnswers[currentQuestionIndex] !== undefined) {
+                showFeedback(userAnswers[currentQuestionIndex]);
+            }
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            
+            userAnswers[currentQuestionIndex] = index;
+            answered = true;
+            
+            // Update UI
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                opt.classList.add('disabled');
+                
+                if (i === index) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            showFeedback(index);
+        }
+
+        function showFeedback(selectedIndex) {
+            const question = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            const feedback = document.getElementById('feedback');
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.add('disabled');
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                }
+                if (i === selectedIndex && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            feedback.className = `feedback show ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedback.innerHTML = isCorrect 
+                ? `✓ Correct! ${question.explanation}`
+                : `✗ Incorrect. The correct answer is ${['A', 'B', 'C', 'D'][question.correct]}. ${question.explanation}`;
+            
+            answered = true;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === undefined) {
+                alert('Please select an answer before continuing.');
+                return;
+            }
+            
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            let correctCount = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizQuestions[index].correct) {
+                    correctCount++;
+                }
+            });
+            
+            const percentage = Math.round((correctCount / quizQuestions.length) * 100);
+            let message = '';
+            let icon = '';
+            
+            if (percentage >= 90) {
+                message = 'Outstanding! You\'ve mastered this content!';
+                icon = '🏆';
+            } else if (percentage >= 70) {
+                message = 'Great job! You have a solid understanding!';
+                icon = '🌟';
+            } else if (percentage >= 50) {
+                message = 'Good effort! Review the chapters for better results.';
+                icon = '📚';
+            } else {
+                message = 'Keep studying! You\'ll get better with practice.';
+                icon = '💪';
+            }
+            
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('resultsContent').classList.remove('hidden');
+            document.getElementById('resultsContent').innerHTML = `
+                <div class="results-card">
+                    <div class="results-icon">${icon}</div>
+                    <div class="results-title">Quiz Complete!</div>
+                    <div class="results-score animate">${percentage}%</div>
+                    <div class="results-details">You got ${correctCount} out of ${quizQuestions.length} questions correct</div>
+                    <div class="results-message">${message}</div>
+                    <div class="results-actions">
+                        <button class="btn btn-secondary" onclick="restartQuiz()">Try Again</button>
+                        <a href="index.html" class="btn btn-primary">Back to Home</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            answered = false;
+            document.getElementById('quizContent').classList.remove('hidden');
+            document.getElementById('resultsContent').classList.add('hidden');
+            loadQuestion();
+        }
+
+        // Initialize quiz when page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>

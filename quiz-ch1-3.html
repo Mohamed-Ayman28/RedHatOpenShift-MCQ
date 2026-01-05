@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Quiz - Chapters 1-3</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+    
+    <div class="container quiz-container">
+        <div class="quiz-header">
+            <h1>📖 Chapters 1-3 Quiz</h1>
+            <p>Test your knowledge</p>
+        </div>
+        
+        <div class="progress-text">
+            Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 10%"></div>
+        </div>
+        
+        <div id="quizContent">
+            <!-- Questions will be loaded here -->
+        </div>
+        
+        <div id="resultsContent" class="hidden">
+            <!-- Results will be shown here -->
+        </div>
+    </div>
+    
+    <script>
+        // Quiz Questions for Chapters 1-3
+        const quizQuestions = [
+            {
+                question: "According to the provided material, what is the primary difference in how Virtual Machines (VMs) and Containers manage operating systems?",
+                options: [
+                    "Each VM runs its own complete Guest OS, whereas all Containers on a host share the host's OS kernel.",
+                    "Both VMs and Containers directly share the host OS, with a hypervisor managing resource allocation for both.",
+                    "VMs share a single host OS kernel, while each Container has its own full Guest OS.",
+                    "Both VMs and Containers run their own isolated Guest OS, but the Container's OS is more lightweight."
+                ],
+                correct: 0,
+                explanation: "Each VM runs its own complete Guest OS, whereas all Containers on a host share the host's OS kernel."
+            },
+            {
+                question: "What is the primary function of a hypervisor in the context of virtualization?",
+                options: [
+                    "To serve as an interface between VMs and the physical hardware, managing resource access.",
+                    "To provide a standardized specification for creating and running containers.",
+                    "To bundle an application's code with all its dependencies into a single package.",
+                    "To orchestrate the deployment, management, and scaling of containerized applications."
+                ],
+                correct: 0,
+                explanation: "A hypervisor serves as an interface between VMs and the physical hardware, managing resource access."
+            },
+            {
+                question: "Which of the following is cited as a major disadvantage of containerization due to its architecture?",
+                options: [
+                    "Limited isolation, as containers share the host kernel, posing a security risk.",
+                    "High resource inefficiency due to running a separate operating system for each instance.",
+                    "Slow startup times, typically measured in minutes.",
+                    "Large size, with each instance consuming gigabytes of space."
+                ],
+                correct: 0,
+                explanation: "Limited isolation is a major disadvantage as containers share the host kernel, posing a security risk."
+            },
+            {
+                question: "What is the primary purpose of an orchestration tool like Kubernetes?",
+                options: [
+                    "To simplify the deployment, management, and scaling of containerized applications across a cluster of machines.",
+                    "To define a standard for container formats and runtimes to ensure interoperability.",
+                    "To manage the lifecycle of a single container on a local development machine.",
+                    "To build container images from source code repositories using a Containerfile."
+                ],
+                correct: 0,
+                explanation: "Kubernetes simplifies the deployment, management, and scaling of containerized applications across a cluster of machines."
+            },
+            {
+                question: "How does Red Hat OpenShift Container Platform (RHOCP) relate to Kubernetes?",
+                options: [
+                    "RHOCP is a set of components and services built on top of Kubernetes to add production-grade features.",
+                    "RHOCP is the company that originally developed the open-source Kubernetes project.",
+                    "RHOCP is a competing container orchestration platform with a completely different architecture.",
+                    "RHOCP is a lightweight alternative to Kubernetes for local development."
+                ],
+                correct: 0,
+                explanation: "RHOCP is a set of components and services built on top of Kubernetes to add production-grade features."
+            },
+            {
+                question: "What is the fundamental relationship between a container image and a container?",
+                options: [
+                    "Images and containers are independent; an image can be created from a running container, but a container doesn't require an image.",
+                    "An image is a mutable, executable version of an immutable container.",
+                    "A container is a running instance of an image, which is an immutable file-system bundle.",
+                    "An image is a running instance, while a container is a file-system bundle of dependencies."
+                ],
+                correct: 2,
+                explanation: "A container is a running instance of an image, which is an immutable file-system bundle."
+            },
+            {
+                question: "What key architectural feature distinguishes Podman from Docker, as highlighted in the source material?",
+                options: [
+                    "Podman commands are completely different from Docker commands and are not compatible.",
+                    "Podman is daemonless and interacts directly with registries and containers.",
+                    "Podman can only run containers with root privileges, making it less secure than Docker.",
+                    "Podman uses a central, always-running daemon to manage containers, while Docker does not."
+                ],
+                correct: 1,
+                explanation: "Podman is daemonless and interacts directly with registries and containers."
+            },
+            {
+                question: "If you execute `podman run -d -p 8081:8080 my-image`, what does this command accomplish?",
+                options: [
+                    "It exposes port 8081 on the container to other containers on the same network but not to the host machine.",
+                    "It runs a container in the foreground, mapping port 8081 on the container to port 8080 on the host.",
+                    "It runs a container and sets an environment variable `p` with the value `8081:8080`.",
+                    "It creates and runs a container in the background and maps port 8081 on the host to port 8080 inside the container."
+                ],
+                correct: 3,
+                explanation: "It creates and runs a container in the background and maps port 8081 on the host to port 8080 inside the container."
+            },
+            {
+                question: "What is the consequence of a container's storage layer being ephemeral by default?",
+                options: [
+                    "Any files created or modified inside the container are permanently saved in the container image.",
+                    "Runtime data from one container is automatically shared with all other containers from the same image.",
+                    "All data written to the container's writable layer is lost when the container is removed.",
+                    "The container can only read data from its image and cannot write any new files."
+                ],
+                correct: 2,
+                explanation: "All data written to the container's writable layer is lost when the container is removed."
+            },
+            {
+                question: "How can containers on a custom Podman network communicate with each other using their names?",
+                options: [
+                    "By default, the `podman` network has DNS enabled, allowing name-based communication.",
+                    "It requires creating a new network with DNS enabled, where the container name resolves to its IP address.",
+                    "This is not possible; containers can only communicate using their IP addresses.",
+                    "You must use the `podman exec` command to manually configure the `/etc/hosts` file in each container."
+                ],
+                correct: 1,
+                explanation: "It requires creating a new network with DNS enabled, where the container name resolves to its IP address."
+            },
+            {
+                question: "What is the purpose of the `podman cp` command?",
+                options: [
+                    "To copy files and directories between the host machine and a container's filesystem.",
+                    "To copy an entire container image from one registry to another.",
+                    "To duplicate a running container, creating an identical copy with a new name.",
+                    "To create a complete backup of a container's filesystem as a .tar file."
+                ],
+                correct: 0,
+                explanation: "The `podman cp` command copies files and directories between the host machine and a container's filesystem."
+            },
+            {
+                question: "In a Containerfile (or Dockerfile), what is the function of the `FROM` instruction?",
+                options: [
+                    "It sets an environment variable that will be available inside the container.",
+                    "It specifies the command to execute when a container starts.",
+                    "It indicates the parent or base image upon which the new image is built.",
+                    "It copies files from the host machine into the image during the build process."
+                ],
+                correct: 2,
+                explanation: "The `FROM` instruction indicates the parent or base image upon which the new image is built."
+            },
+            {
+                question: "What happens if you run a `podman run` command for an image that is not stored locally on your system?",
+                options: [
+                    "Podman creates an empty container and waits for the user to manually pull the image.",
+                    "The command prompts the user to confirm whether they want to search for and download the image.",
+                    "The command fails immediately with an 'image not found' error.",
+                    "Podman automatically tries to pull the image from the registries configured in `registries.conf`."
+                ],
+                correct: 3,
+                explanation: "Podman automatically tries to pull the image from the registries configured in `registries.conf`."
+            },
+            {
+                question: "What is the purpose of the Skopeo tool as described in the material?",
+                options: [
+                    "To work with container images and registries, such as inspecting remote images and copying them between locations.",
+                    "To provide a graphical user interface for managing Kubernetes clusters.",
+                    "To write and validate Containerfile syntax for building images.",
+                    "To build, run, and manage the lifecycle of containers on a local machine."
+                ],
+                correct: 0,
+                explanation: "Skopeo is used to work with container images and registries, such as inspecting remote images and copying them between locations."
+            },
+            {
+                question: "Why is using the `:latest` tag for container images considered a bad practice in production environments?",
+                options: [
+                    "Images tagged with `:latest` are less secure because they do not receive security updates.",
+                    "The `:latest` tag is reserved for development images and cannot be pulled from private registries.",
+                    "It can point to different versions of an image over time, introducing unexpected and breaking changes.",
+                    "Using `:latest` consumes significantly more storage space than using a specific version tag."
+                ],
+                correct: 2,
+                explanation: "The `:latest` tag can point to different versions of an image over time, introducing unexpected and breaking changes."
+            },
+            {
+                question: "What is the function of the `podman image prune` command?",
+                options: [
+                    "To delete all images currently stored on the local system, including those in use.",
+                    "To delete all stopped containers from the local system.",
+                    "To list all images and their associated tags in a tree-like structure.",
+                    "To delete dangling images, which are layers that are no longer tagged or referenced by other images."
+                ],
+                correct: 3,
+                explanation: "The `podman image prune` command deletes dangling images, which are layers that are no longer tagged or referenced by other images."
+            },
+            {
+                question: "What is the difference between the `podman stop` and `podman kill` commands?",
+                options: [
+                    "`podman stop` can only be used on running containers, while `podman kill` can be used on paused containers.",
+                    "`podman stop` sends a SIGSTOP signal, while `podman kill` sends a SIGKILL signal immediately.",
+                    "`podman stop` removes the container after stopping it, while `podman kill` only stops it.",
+                    "Both commands eventually send a SIGKILL signal, but `podman stop` first attempts a graceful shutdown."
+                ],
+                correct: 3,
+                explanation: "Both commands eventually send a SIGKILL signal, but `podman stop` first attempts a graceful shutdown."
+            },
+            {
+                question: "What role does the `/etc/containers/registries.conf` file play for Podman?",
+                options: [
+                    "It defines the search order of registries to use when an image name is unqualified (missing a registry URL).",
+                    "It contains a list of all locally stored container images and their metadata.",
+                    "It stores the login credentials for all private registries in an encrypted format.",
+                    "It specifies the default network settings for all new containers created by Podman."
+                ],
+                correct: 0,
+                explanation: "The `/etc/containers/registries.conf` file defines the search order of registries to use when an image name is unqualified."
+            },
+            {
+                question: "Which Kubernetes feature allows it to automatically replace a failed pod to maintain the desired application state?",
+                options: [
+                    "Horizontal scaling",
+                    "Secrets and configuration management",
+                    "Automated rollout",
+                    "Self-healing"
+                ],
+                correct: 3,
+                explanation: "Self-healing allows Kubernetes to automatically replace a failed pod to maintain the desired application state."
+            },
+            {
+                question: "How does containerization improve resource efficiency compared to virtualization?",
+                options: [
+                    "By using a hypervisor to more effectively partition physical CPU and RAM.",
+                    "By ensuring each container is less secure, which reduces computational overhead.",
+                    "By eliminating the need to run a separate operating system for each application instance.",
+                    "By running each application in a completely isolated hardware environment."
+                ],
+                correct: 2,
+                explanation: "Containerization improves resource efficiency by eliminating the need to run a separate operating system for each application instance."
+            },
+            {
+                question: "If you need to execute a command inside an already running container named `my-app`, which Podman command would you use?",
+                options: [
+                    "`podman inspect my-app <command>`",
+                    "`podman run my-app <command>`",
+                    "`podman start my-app <command>`",
+                    "`podman exec my-app <command>`"
+                ],
+                correct: 3,
+                explanation: "The `podman exec my-app <command>` is used to execute a command inside an already running container."
+            },
+            {
+                question: "What is the primary characteristic of an OCI-compliant container engine?",
+                options: [
+                    "It is developed and maintained exclusively by Red Hat.",
+                    "It must use a daemon-based, client-server architecture.",
+                    "It can run any container built to the Open Container Initiative standards.",
+                    "It can only run containers built from a Dockerfile."
+                ],
+                correct: 2,
+                explanation: "An OCI-compliant container engine can run any container built to the Open Container Initiative standards."
+            },
+            {
+                question: "Which of the following is a feature provided by Red Hat OpenShift Container Platform (RHOCP) on top of the base Kubernetes functionality?",
+                options: [
+                    "The ability to run containerized applications.",
+                    "Basic container orchestration, including deployment and scaling.",
+                    "Management of CPU, RAM, and storage resources for containers.",
+                    "Integrated CI/CD pipelines and a Source-to-Image (S2I) tool."
+                ],
+                correct: 3,
+                explanation: "RHOCP provides integrated CI/CD pipelines and a Source-to-Image (S2I) tool on top of base Kubernetes."
+            },
+            {
+                question: "A container's filesystem is composed of multiple layers. What are the characteristics of these layers?",
+                options: [
+                    "All layers are read/write, allowing for easy modification of the base image.",
+                    "The base image layers are read-only, and a new read/write layer is added on top for the running container.",
+                    "Each container shares a single read/write layer to facilitate inter-container communication.",
+                    "There is a single, monolithic layer containing the OS and application files."
+                ],
+                correct: 1,
+                explanation: "The base image layers are read-only, and a new read/write layer is added on top for the running container."
+            },
+            {
+                question: "What is the result of not providing a container name with the `--name` flag in a `podman run` command?",
+                options: [
+                    "The container will inherit the name of the image it was created from.",
+                    "The command will fail, as a unique name is a required argument.",
+                    "The container will be created without a name, and can only be referenced by its ID.",
+                    "Podman will generate a random string to use as the container's name."
+                ],
+                correct: 3,
+                explanation: "Podman will generate a random string to use as the container's name if not provided."
+            },
+            {
+                question: "According to the comparison table, if a Docker daemon stops, what happens to the containers it was managing?",
+                options: [
+                    "The containers are paused and can be resumed once the daemon is restarted.",
+                    "Only the containers running in the foreground stop; background containers are unaffected.",
+                    "All containers managed by that daemon stop running.",
+                    "The containers continue running independently because they are separate processes."
+                ],
+                correct: 2,
+                explanation: "All containers managed by that daemon stop running when the Docker daemon stops."
+            },
+            {
+                question: "What is a 'registry' in the context of containerization?",
+                options: [
+                    "A server-side application or service used to store and distribute container images.",
+                    "The governance body that defines standards for containers, such as the OCI.",
+                    "A command-line tool for inspecting the layers of a local container image.",
+                    "A local file that configures Podman's network settings."
+                ],
+                correct: 0,
+                explanation: "A registry is a server-side application or service used to store and distribute container images."
+            },
+            {
+                question: "What is the purpose of the `podman export -o mytarfile.tar <container-id>` command?",
+                options: [
+                    "To create a new container image named `mytarfile.tar` from a running container.",
+                    "To save the logs of a container to a file named `mytarfile.tar`.",
+                    "To import a local `.tar` file and create a new container from it.",
+                    "To export a container's filesystem as a `.tar` archive to the local machine."
+                ],
+                correct: 3,
+                explanation: "The command exports a container's filesystem as a `.tar` archive to the local machine."
+            },
+            {
+                question: "When is a virtual machine (VM) preferable to a container?",
+                options: [
+                    "When an application requires a non-Linux operating system or a different kernel than the host.",
+                    "When maximizing resource efficiency and density on a single host is the top priority.",
+                    "When the application deployment needs to be lightweight and easily portable.",
+                    "When the application needs to start up as quickly as possible."
+                ],
+                correct: 0,
+                explanation: "A VM is preferable when an application requires a non-Linux operating system or a different kernel than the host."
+            },
+            {
+                question: "What is the purpose of the `-e` option in the `podman run` command?",
+                options: [
+                    "To execute a command inside the container after it starts.",
+                    "To export the container's filesystem to a tar archive.",
+                    "To pass an environment variable to the container.",
+                    "To expose a container port to the host machine."
+                ],
+                correct: 2,
+                explanation: "The `-e` option is used to pass an environment variable to the container."
+            },
+            {
+                question: "What is the default network mode for a Podman container when no network is specified and root privileges are not used?",
+                options: [
+                    "dns.podman",
+                    "bridge",
+                    "slirp4netns",
+                    "host"
+                ],
+                correct: 2,
+                explanation: "The default network mode is slirp4netns when no network is specified and root privileges are not used."
+            },
+            {
+                question: "Which command would you use to see a list of all containers, including those that are stopped?",
+                options: [
+                    "`podman images`",
+                    "`podman ps`",
+                    "`podman ps --all`",
+                    "`podman inspect --all`"
+                ],
+                correct: 2,
+                explanation: "The `podman ps --all` command shows all containers, including stopped ones."
+            },
+            {
+                question: "How does Kubernetes' 'Automated Rollout' feature enhance deployment reliability?",
+                options: [
+                    "By adding or removing container replicas based on current CPU or memory usage.",
+                    "By gradually deploying updates while monitoring their health and providing a rollback mechanism.",
+                    "By securely injecting passwords and API keys into containers without rebuilding the image.",
+                    "By automatically restarting containers that fail their health checks."
+                ],
+                correct: 1,
+                explanation: "Automated Rollout gradually deploys updates while monitoring their health and providing a rollback mechanism."
+            },
+            {
+                question: "What is the key difference in mutability between a container image and a running container?",
+                options: [
+                    "Images are immutable, while containers are mutable and allow runtime modifications.",
+                    "Both are immutable and cannot be changed after creation.",
+                    "Images are mutable, allowing for in-place updates, while containers are immutable once they are running.",
+                    "Both are mutable, allowing for updates to be applied directly to the running container and its base image."
+                ],
+                correct: 0,
+                explanation: "Images are immutable, while containers are mutable and allow runtime modifications."
+            },
+            {
+                question: "Which two registries does Red Hat use to distribute container images, and what is their key difference?",
+                options: [
+                    "registry.access.redhat.com (no authentication required) and registry.redhat.io (authentication required).",
+                    "registry.redhat.io (no authentication required) and registry.access.redhat.com (authentication required).",
+                    "catalog.redhat.com (for searching) and Quay.io (for storage).",
+                    "Quay.io (requires authentication) and Docker Hub (no authentication required)."
+                ],
+                correct: 0,
+                explanation: "registry.access.redhat.com requires no authentication, while registry.redhat.io requires authentication."
+            },
+            {
+                question: "What does the `podman login` command accomplish?",
+                options: [
+                    "It stores credentials for a specific container registry to allow for pushing and pulling private images.",
+                    "It configures the list of registries that Podman will search for unqualified images.",
+                    "It grants root privileges to the Podman command for the current terminal session.",
+                    "It starts an interactive shell session inside a specified running container."
+                ],
+                correct: 0,
+                explanation: "The `podman login` command stores credentials for a specific container registry."
+            },
+            {
+                question: "You want to create a new tag `my-app:1.1` for an existing local image currently tagged as `my-app:latest`. Which command would you use?",
+                options: [
+                    "`podman push my-app:latest my-app:1.1`",
+                    "`podman image build --tag my-app:1.1 .`",
+                    "`podman image newtag my-app:latest my-app:1.1`",
+                    "`podman image tag my-app:latest my-app:1.1`"
+                ],
+                correct: 3,
+                explanation: "The `podman image tag my-app:latest my-app:1.1` command creates a new tag for an existing image."
+            },
+            {
+                question: "What is the primary risk associated with the daemon in Docker's architecture, which is absent in Podman?",
+                options: [
+                    "It acts as a single point of failure and often runs with root privileges, posing a security risk.",
+                    "It requires manual configuration updates for every new container image.",
+                    "The daemon makes it impossible to run containers in the background.",
+                    "The daemon consumes excessive network bandwidth when idle."
+                ],
+                correct: 0,
+                explanation: "The daemon acts as a single point of failure and often runs with root privileges, posing a security risk."
+            },
+            {
+                question: "How can you retrieve just the IP address of a container named `my-db` on the network `db-net` using `podman inspect`?",
+                options: [
+                    "`podman port my-db`",
+                    "`podman inspect my-db --format '{{.NetworkSettings.IPAddress}}'`",
+                    "`podman inspect my-db -f '{{.NetworkSettings.Networks.db-net.IPAddress}}'`",
+                    "`podman inspect my-db | grep IPAddress`"
+                ],
+                correct: 2,
+                explanation: "Use `podman inspect my-db -f '{{.NetworkSettings.Networks.db-net.IPAddress}}'` to get the IP on a specific network."
+            },
+            {
+                question: "What happens if you try to `podman image rm` an image that is currently being used by a stopped container?",
+                options: [
+                    "The image is removed, but the stopped container is unaffected and can be restarted later.",
+                    "The image is converted into a dangling image but is not fully removed.",
+                    "Podman automatically removes the container first and then removes the image.",
+                    "Podman refuses to remove the image because it is in use."
+                ],
+                correct: 3,
+                explanation: "Podman refuses to remove the image because it is in use by a container."
+            },
+            {
+                question: "Which `skopeo` command would be used to view the metadata of an image in a remote registry without downloading it?",
+                options: [
+                    "`skopeo copy docker://registry.access.redhat.com/ubi9/nodejs-18 dir:/tmp/image`",
+                    "`skopeo search docker://registry.access.redhat.com/ubi9/nodejs-18`",
+                    "`skopeo inspect docker://registry.access.redhat.com/ubi9/nodejs-18`",
+                    "`skopeo pull docker://registry.access.redhat.com/ubi9/nodejs-18`"
+                ],
+                correct: 2,
+                explanation: "The `skopeo inspect` command views metadata of an image without downloading it."
+            },
+            {
+                question: "In the comparison between virtualization and containerization, where does the virtualization occur for each?",
+                options: [
+                    "Both occur at the operating system (OS) level, but VMs provide stronger isolation.",
+                    "Both occur at the hardware (HW) level, but containers use a more efficient hypervisor.",
+                    "Virtualization: HW Virtualization; Containerization: OS Virtualization",
+                    "Virtualization: OS Virtualization; Containerization: HW Virtualization"
+                ],
+                correct: 2,
+                explanation: "Virtualization occurs at the hardware level, while containerization occurs at the OS level."
+            },
+            {
+                question: "What is the primary function of the 'Routes' feature in Red Hat OpenShift?",
+                options: [
+                    "To easily expose services running inside the cluster to the outside world.",
+                    "To specify the order in which pods should be started during an application deployment.",
+                    "To define the network paths between containers within the same pod.",
+                    "To manage the storage volumes attached to stateful applications."
+                ],
+                correct: 0,
+                explanation: "Routes easily expose services running inside the cluster to the outside world."
+            },
+            {
+                question: "Which Podman command would suspend all processes in a running container without terminating it?",
+                options: [
+                    "`podman stop <container-name>`",
+                    "`podman restart <container-name>`",
+                    "`podman kill <container-name>`",
+                    "`podman pause <container-name>`"
+                ],
+                correct: 3,
+                explanation: "The `podman pause` command suspends all processes in a running container without terminating it."
+            },
+            {
+                question: "What does containerization stability, as an advantage, refer to?",
+                options: [
+                    "The fact that containers, once running, cannot be stopped or removed.",
+                    "The consistency of the environment because libraries and dependencies are bundled in the image.",
+                    "The guarantee that a container will never crash or encounter an error.",
+                    "The physical stability of the server hardware running the container engine."
+                ],
+                correct: 1,
+                explanation: "Stability refers to the consistency of the environment because libraries and dependencies are bundled in the image."
+            },
+            {
+                question: "What is required before you can pull an image from a private registry like `registry.redhat.io`?",
+                options: [
+                    "You must execute `podman login <registry>` with valid credentials.",
+                    "No special action is needed; Podman will prompt for a username and password automatically.",
+                    "Podman fully supports pulling from private registries after a successful login.",
+                    "You must first add the registry to the `/etc/hosts` file."
+                ],
+                correct: 0,
+                explanation: "You must execute `podman login <registry>` with valid credentials before pulling from a private registry."
+            },
+            {
+                question: "How do you remove all containers, including running ones, in a single command using Podman?",
+                options: [
+                    "`podman kill --all`",
+                    "`podman rm --force --all`",
+                    "`podman container prune --force`",
+                    "`podman rm --all`"
+                ],
+                correct: 1,
+                explanation: "The `podman rm --force --all` command removes all containers, including running ones."
+            },
+            {
+                question: "What is the relationship between a registry and a repository in the context of container images?",
+                options: [
+                    "A repository is the server hardware, and a registry is the software that runs on it.",
+                    "A registry is a collection of repositories, and a repository holds a collection of related images (e.g., different versions).",
+                    "A registry is a collection of images, while a repository is a collection of registries.",
+                    "The terms registry and repository are interchangeable and mean the same thing."
+                ],
+                correct: 1,
+                explanation: "A registry is a collection of repositories, and a repository holds a collection of related images."
+            },
+            {
+                question: "If you create two containers from the same base image, how are their storage layers related?",
+                options: [
+                    "The second container creates a read/write layer that is a copy of the first container's layer.",
+                    "They cannot be created from the same image simultaneously due to storage conflicts.",
+                    "They share the same read/write layer to conserve disk space.",
+                    "They share the read-only image layers, but each creates its own exclusive read/write layer."
+                ],
+                correct: 3,
+                explanation: "They share the read-only image layers, but each creates its own exclusive read/write layer."
+            },
+            {
+                question: "What is the primary function of the `podman search` command?",
+                options: [
+                    "To look for locally stored images that match a specific name or tag.",
+                    "To search the web for Containerfile examples related to a specific application.",
+                    "To find a specific file inside a running container's filesystem.",
+                    "To search for container images in the registries listed in `registries.conf`."
+                ],
+                correct: 3,
+                explanation: "The `podman search` command searches for container images in the registries listed in `registries.conf`."
+            },
+            {
+                question: "Which of these options correctly describes the `CMD` instruction in a Containerfile?",
+                options: [
+                    "It executes a command during the image build process.",
+                    "It copies a command from the host into the container image.",
+                    "It specifies the default command to execute when a container is started from the image.",
+                    "It sets the base image for all subsequent instructions."
+                ],
+                correct: 2,
+                explanation: "The `CMD` instruction specifies the default command to execute when a container is started from the image."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let answered = false;
+
+        function initQuiz() {
+            document.getElementById('totalQuestions').textContent = quizQuestions.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const question = quizQuestions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            
+            const progress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            let html = `
+                <div class="question-card">
+                    <div class="question-number">Question ${currentQuestionIndex + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+            `;
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const selectedClass = userAnswers[currentQuestionIndex] === index ? 'selected' : '';
+                html += `
+                    <div class="option ${selectedClass}" onclick="selectOption(${index})" data-index="${index}">
+                        <div class="option-letter">${letters[index]}</div>
+                        <div class="option-text">${option}</div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+                <div class="navigation">
+                    <button class="btn-nav btn-prev" onclick="prevQuestion()" ${currentQuestionIndex === 0 ? 'disabled' : ''}>
+                        ← Previous
+                    </button>
+                    <button class="btn-nav btn-next" onclick="nextQuestion()" id="nextBtn">
+                        ${currentQuestionIndex === quizQuestions.length - 1 ? 'Show Results' : 'Next →'}
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('quizContent').innerHTML = html;
+            
+            // If already answered, show feedback
+            if (userAnswers[currentQuestionIndex] !== undefined) {
+                showFeedback(userAnswers[currentQuestionIndex]);
+            }
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            
+            userAnswers[currentQuestionIndex] = index;
+            answered = true;
+            
+            // Update UI
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                opt.classList.add('disabled');
+                
+                if (i === index) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            showFeedback(index);
+        }
+
+        function showFeedback(selectedIndex) {
+            const question = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            const feedback = document.getElementById('feedback');
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.add('disabled');
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                }
+                if (i === selectedIndex && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            feedback.className = `feedback show ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedback.innerHTML = isCorrect 
+                ? `✓ Correct! ${question.explanation}`
+                : `✗ Incorrect. The correct answer is ${['A', 'B', 'C', 'D'][question.correct]}. ${question.explanation}`;
+            
+            answered = true;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === undefined) {
+                alert('Please select an answer before continuing.');
+                return;
+            }
+            
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            let correctCount = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizQuestions[index].correct) {
+                    correctCount++;
+                }
+            });
+            
+            const percentage = Math.round((correctCount / quizQuestions.length) * 100);
+            let message = '';
+            let icon = '';
+            
+            if (percentage >= 90) {
+                message = 'Outstanding! You\'ve mastered this content!';
+                icon = '🏆';
+            } else if (percentage >= 70) {
+                message = 'Great job! You have a solid understanding!';
+                icon = '🌟';
+            } else if (percentage >= 50) {
+                message = 'Good effort! Review the chapters for better results.';
+                icon = '📚';
+            } else {
+                message = 'Keep studying! You\'ll get better with practice.';
+                icon = '💪';
+            }
+            
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('resultsContent').classList.remove('hidden');
+            document.getElementById('resultsContent').innerHTML = `
+                <div class="results-card">
+                    <div class="results-icon">${icon}</div>
+                    <div class="results-title">Quiz Complete!</div>
+                    <div class="results-score animate">${percentage}%</div>
+                    <div class="results-details">You got ${correctCount} out of ${quizQuestions.length} questions correct</div>
+                    <div class="results-message">${message}</div>
+                    <div class="results-actions">
+                        <button class="btn btn-secondary" onclick="restartQuiz()">Try Again</button>
+                        <a href="index.html" class="btn btn-primary">Back to Home</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            answered = false;
+            document.getElementById('quizContent').classList.remove('hidden');
+            document.getElementById('resultsContent').classList.add('hidden');
+            loadQuestion();
+        }
+
+        // Initialize quiz when page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>

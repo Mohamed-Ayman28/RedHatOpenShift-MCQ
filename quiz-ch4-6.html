@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Quiz - Chapters 4-6</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+    
+    <div class="container quiz-container">
+        <div class="quiz-header">
+            <h1>📗 Chapters 4-6 Quiz</h1>
+            <p>Test your knowledge</p>
+        </div>
+        
+        <div class="progress-text">
+            Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 10%"></div>
+        </div>
+        
+        <div id="quizContent">
+            <!-- Questions will be loaded here -->
+        </div>
+        
+        <div id="resultsContent" class="hidden">
+            <!-- Results will be shown here -->
+        </div>
+    </div>
+    
+    <script>
+        // Quiz Questions for Chapters 4-6
+        const quizQuestions = [
+            {
+                question: "What is the primary difference between the `ARG` and `ENV` instructions in a Containerfile?",
+                options: [
+                    "`ARG` sets runtime variables, and `ENV` sets build-time variables.",
+                    "`ARG` defines build-time variables that are not available to the running container, whereas `ENV` defines environment variables available at runtime.",
+                    "`ARG` variables are available during the build process and at runtime, while `ENV` variables are only available at runtime.",
+                    "Both `ARG` and `ENV` are interchangeable and can be used to set variables for both build-time and runtime."
+                ],
+                correct: 1,
+                explanation: "`ARG` defines build-time variables not available at runtime, while `ENV` defines environment variables available at runtime."
+            },
+            {
+                question: "In a Containerfile, which instruction would you use to copy a remote file via its URL into the container image?",
+                options: [
+                    "`RUN curl`",
+                    "`ADD`",
+                    "`COPY`",
+                    "`FETCH`"
+                ],
+                correct: 1,
+                explanation: "The `ADD` instruction can copy remote files via URL into the container image."
+            },
+            {
+                question: "When both `ENTRYPOINT` and `CMD` are specified in a Containerfile, what happens if you provide arguments when running the container (e.g., `podman run my-image arg1 arg2`)?",
+                options: [
+                    "Both the `ENTRYPOINT` and `CMD` instructions are completely overridden by the new arguments.",
+                    "The container fails to start because of a conflict between the provided arguments and the `CMD` instruction.",
+                    "The arguments provided in the `podman run` command replace the `CMD` and are passed to the `ENTRYPOINT` executable.",
+                    "The `ENTRYPOINT` command is ignored, and the `CMD` command runs with the new arguments."
+                ],
+                correct: 2,
+                explanation: "The arguments provided replace the `CMD` and are passed to the `ENTRYPOINT` executable."
+            },
+            {
+                question: "What is the main advantage of using a multistage build in a Containerfile?",
+                options: [
+                    "It creates a smaller final image by separating the build environment from the runtime environment and only copying necessary artifacts.",
+                    "It increases the number of layers, which improves caching during subsequent builds.",
+                    "It allows the final image to include build tools and dependencies, making debugging easier.",
+                    "It enables the container to run on multiple different base images simultaneously."
+                ],
+                correct: 0,
+                explanation: "Multistage builds create smaller final images by separating build and runtime environments."
+            },
+            {
+                question: "What does the `EXPOSE 80` instruction in a Containerfile accomplish?",
+                options: [
+                    "It creates a firewall rule to allow traffic into the container on port 80.",
+                    "It forces the application inside the container to bind to port 80.",
+                    "It publishes port 80 of the container to a random port on the host machine.",
+                    "It adds metadata to the image indicating that the container listens on port 80, but does not publish it."
+                ],
+                correct: 3,
+                explanation: "`EXPOSE` adds metadata indicating the container listens on port 80, but does not publish it."
+            },
+            {
+                question: "How can you reduce the number of layers in a container image to make it smaller?",
+                options: [
+                    "By chaining multiple `RUN` commands together using `&&` and line continuation characters (`\\`).",
+                    "By adding more `LABEL` and `ENV` instructions to optimize metadata.",
+                    "By using the `COPY` instruction instead of the `ADD` instruction for all file operations.",
+                    "By using a more minimal base image like `ubi-minimal`."
+                ],
+                correct: 0,
+                explanation: "Chaining `RUN` commands with `&&` reduces the number of layers."
+            },
+            {
+                question: "What is a key characteristic of a rootless container?",
+                options: [
+                    "The container cannot be run with a `USER` instruction in the Containerfile.",
+                    "The container is not allowed to install any packages using a package manager.",
+                    "The container runtime, such as Podman, must be started with root privileges to manage the user namespaces.",
+                    "The root user inside the container is mapped to a non-privileged user on the host system."
+                ],
+                correct: 3,
+                explanation: "In rootless containers, the root user inside is mapped to a non-privileged user on the host."
+            },
+            {
+                question: "You need to store sensitive information, like a database password, and make it available to a running container. What is the recommended Podman feature for this?",
+                options: [
+                    "Use the `ARG` instruction with a default value for the password.",
+                    "Use the `ENV` instruction in the Containerfile to set the password as an environment variable.",
+                    "Use `podman secret` to create a secret and mount it into the container at runtime.",
+                    "Copy a file containing the password into the image using the `COPY` instruction."
+                ],
+                correct: 2,
+                explanation: "Use `podman secret` to securely store and mount sensitive information."
+            },
+            {
+                question: "What is the primary implication of the copy-on-write (COW) file system for a running container?",
+                options: [
+                    "Changes made inside a container, such as writing new files, are written to a writable layer that is destroyed when the container is removed.",
+                    "Any file modified in the container is automatically persisted to the host machine.",
+                    "Multiple containers running from the same image cannot share image layers to save disk space.",
+                    "All file write operations are faster than on a native file system because they are written to a separate layer."
+                ],
+                correct: 0,
+                explanation: "Changes are written to a writable layer that is destroyed when the container is removed."
+            },
+            {
+                question: "You want to mount a directory from your host machine into a container for development, allowing you to edit source code on the host and see the changes live in the container. Which type of mount should you use?",
+                options: [
+                    "A tmpfs mount",
+                    "A named volume",
+                    "A bind mount",
+                    "An anonymous volume"
+                ],
+                correct: 2,
+                explanation: "A bind mount allows you to mount a host directory into the container for live development."
+            },
+            {
+                question: "What is the key difference between a bind mount and a named volume?",
+                options: [
+                    "Bind mounts are persistent, but named volumes are ephemeral and are deleted when the container stops.",
+                    "Bind mounts are created with `podman volume create`, while named volumes are specified directly in the `podman run` command.",
+                    "Bind mounts are managed by the user at a specific path on the host, while volumes are managed by Podman in a dedicated storage area.",
+                    "Only named volumes can be shared between multiple containers; bind mounts are exclusive to one container."
+                ],
+                correct: 2,
+                explanation: "Bind mounts are user-managed at a specific host path, while volumes are Podman-managed."
+            },
+            {
+                question: "If your containerized database is performing poorly on write-heavy operations, what is a likely cause related to its storage?",
+                options: [
+                    "The database is writing to a directory within the container's copy-on-write (COW) file system.",
+                    "The database data directory is on a named volume, which is optimized for I/O.",
+                    "The `VOLUME` instruction was used in the Containerfile, which created an anonymous volume.",
+                    "The database is using a bind mount to a high-speed SSD on the host."
+                ],
+                correct: 0,
+                explanation: "Writing to the COW filesystem causes poor performance; use a volume instead."
+            },
+            {
+                question: "A container exits immediately after you start it. Which command is most useful for investigating why it failed to start?",
+                options: [
+                    "`podman port <container-name>`",
+                    "`podman logs <container-name>`",
+                    "`podman ps`",
+                    "`podman inspect <container-name>`"
+                ],
+                correct: 1,
+                explanation: "Use `podman logs` to investigate why a container failed to start."
+            },
+            {
+                question: "You run a container with `-p 8089:8080`, but you cannot connect to the application on host port 8089. You suspect the application inside the container is not listening on port 8080. Which command would help you verify the port the application is actually using inside the container?",
+                options: [
+                    "`podman exec -it httpd ss -pant`",
+                    "`podman logs httpd`",
+                    "`podman inspect httpd`",
+                    "`podman port httpd`"
+                ],
+                correct: 0,
+                explanation: "Use `podman exec -it httpd ss -pant` to check which ports the application is listening on."
+            },
+            {
+                question: "Two containers on the same custom Podman network cannot communicate using their container names (e.g., `curl http://cont2:8080`). What is a likely misconfiguration in the network?",
+                options: [
+                    "The containers have not exposed any ports using the `EXPOSE` instruction.",
+                    "The containers are running as a non-root user.",
+                    "The Podman network was created without DNS enabled.",
+                    "The containers are not using the same base image."
+                ],
+                correct: 2,
+                explanation: "The network was likely created without DNS enabled."
+            },
+            {
+                question: "You are using a bind mount to provide web content to an httpd container, but you are getting permission denied errors. This is happening on a system with SELinux enabled. What is the recommended fix?",
+                options: [
+                    "Add the `:z` or `:Z` option to the volume mount in the `podman run` command.",
+                    "Disable SELinux entirely on the host machine.",
+                    "Run the `podman unshare chown` command to change the file owner on the host.",
+                    "Use the `USER root` instruction in the Containerfile to ensure the httpd process has enough permissions."
+                ],
+                correct: 0,
+                explanation: "Add `:z` or `:Z` to the volume mount to handle SELinux contexts."
+            },
+            {
+                question: "What is the purpose of the `exec` form (e.g., `[\"executable\", \"param1\"]`) for `CMD` and `ENTRYPOINT` instructions?",
+                options: [
+                    "It ensures that the command is run through a command shell, allowing for variable substitution and shell processing.",
+                    "It allows the command to be run as the root user, regardless of the `USER` instruction.",
+                    "It allows for running multiple commands sequentially within a single `CMD` or `ENTRYPOINT` instruction.",
+                    "It runs the executable directly without invoking a command shell, which prevents shell processing like variable substitution."
+                ],
+                correct: 3,
+                explanation: "The exec form runs the executable directly without invoking a shell."
+            },
+            {
+                question: "In the Dockerfile layered architecture, if two different images are built from Containerfiles that share the first three identical instructions, what does the container engine do when building the second image?",
+                options: [
+                    "It deletes the layers from the first image to save space before building the second image.",
+                    "It rebuilds all layers for the second image from scratch to ensure there is no contamination.",
+                    "It reuses the cached layers from the first build for the first three instructions and only builds the new layers.",
+                    "It merges the two images into a single image with tags to differentiate them."
+                ],
+                correct: 2,
+                explanation: "The container engine reuses cached layers and only builds new layers."
+            },
+            {
+                question: "When you run a container from an image, a new 'container layer' is created. What is the key property of this layer?",
+                options: [
+                    "It is read-only to protect the underlying image layers from modification.",
+                    "It is shared between all containers running from the same image.",
+                    "It is a writable layer where all changes made to the running container are stored.",
+                    "It is automatically persisted on the host after the container is deleted."
+                ],
+                correct: 2,
+                explanation: "The container layer is a writable layer where all changes are stored."
+            },
+            {
+                question: "You need to create a data mount that is extremely fast for temporary, I/O-intensive work and does not need to persist after the container stops. Which type of mount is best suited for this?",
+                options: [
+                    "A named volume",
+                    "A bind mount",
+                    "A tmpfs mount",
+                    "An anonymous volume"
+                ],
+                correct: 2,
+                explanation: "A tmpfs mount is stored in memory and is best for fast, temporary storage."
+            },
+            {
+                question: "What is the purpose of the `--squash` option in the `podman build` command?",
+                options: [
+                    "To combine all layers from the base image and the new layers into a single layer.",
+                    "To compress each individual layer using a more aggressive algorithm.",
+                    "To remove all unused files from every layer to reduce the image size.",
+                    "To squash all new layers created from the Containerfile into a single new layer on top of the base image."
+                ],
+                correct: 3,
+                explanation: "The `--squash` option squashes all new layers into a single layer on top of the base image."
+            },
+            {
+                question: "Which of the following instructions creates a new layer in the resulting container image?",
+                options: [
+                    "`ENTRYPOINT`",
+                    "`RUN`",
+                    "`LABEL`",
+                    "`EXPOSE`"
+                ],
+                correct: 1,
+                explanation: "The `RUN` instruction creates a new layer in the container image."
+            },
+            {
+                question: "What is the result of using the `VOLUME /var/lib/data` instruction in a Containerfile?",
+                options: [
+                    "When a container is created from the image, an anonymous volume is automatically created and mounted at `/var/lib/data`.",
+                    "It forces any data written to `/var/lib/data` to be stored in the container's read-only layer.",
+                    "It creates a named volume called `data` and mounts it at `/var/lib`.",
+                    "It copies the `/var/lib/data` directory from the host into the container."
+                ],
+                correct: 0,
+                explanation: "The `VOLUME` instruction creates an anonymous volume at the specified path."
+            },
+            {
+                question: "If you define multiple `CMD` instructions in a Containerfile, which one will be executed?",
+                options: [
+                    "All of the `CMD` instructions will be executed in order.",
+                    "The build will fail with an error due to multiple `CMD` instructions.",
+                    "Only the last `CMD` instruction will take effect.",
+                    "Only the first `CMD` instruction will take effect."
+                ],
+                correct: 2,
+                explanation: "Only the last `CMD` instruction will take effect."
+            },
+            {
+                question: "A 'stateful' container, such as a database, differs from a 'stateless' container because it...",
+                options: [
+                    "...cannot be managed by orchestration systems like OpenShift.",
+                    "...is not portable and can only run on the machine where it was built.",
+                    "...must run as the root user to manage its state.",
+                    "...requires its data to be persisted beyond the life of a single container instance."
+                ],
+                correct: 3,
+                explanation: "Stateful containers require data persistence beyond the container's lifecycle."
+            },
+            {
+                question: "What is the purpose of the `podman volume ls` command?",
+                options: [
+                    "To list all the volumes that are managed by Podman.",
+                    "To list all the directories on the host that are currently being used as bind mounts.",
+                    "To create a new volume with a specified size.",
+                    "To show the contents of a specific volume."
+                ],
+                correct: 0,
+                explanation: "The `podman volume ls` command lists all Podman-managed volumes."
+            },
+            {
+                question: "Which command syntax is preferred for mounting directories in a container due to its explicitness and clarity?",
+                options: [
+                    "The `-v` or `--volume` flag with colon-separated paths.",
+                    "The `MOUNT` instruction within the Containerfile.",
+                    "The `VOLUME` instruction within the Containerfile.",
+                    "The `--mount` flag with key-value pairs like `type=bind,source=...,target=...`."
+                ],
+                correct: 3,
+                explanation: "The `--mount` flag with key-value pairs is preferred for explicitness and clarity."
+            },
+            {
+                question: "What does it mean for a Podman volume to be 'anonymous'?",
+                options: [
+                    "The data inside the volume is encrypted and cannot be inspected.",
+                    "It is a volume that is not managed by Podman and must be cleaned up manually.",
+                    "It can be mounted and used by any user on the host system without permission checks.",
+                    "It was created without a user-specified name, often by the `VOLUME` instruction, and its lifecycle is tied to the container."
+                ],
+                correct: 3,
+                explanation: "An anonymous volume is created without a name and its lifecycle is tied to the container."
+            },
+            {
+                question: "Why is it a good practice to create a dedicated Podman network for a database and the applications that use it?",
+                options: [
+                    "It provides better isolation, as the database port does not need to be exposed to the host, and only containers on that network can access it.",
+                    "It increases the database's performance by providing a faster network connection.",
+                    "It is the only way to allow containers to communicate with each other.",
+                    "It automatically assigns static IP addresses to the containers, making connections more reliable."
+                ],
+                correct: 0,
+                explanation: "A dedicated network provides better isolation and security."
+            },
+            {
+                question: "When building an image, what is the 'build context'?",
+                options: [
+                    "The metadata defined by `LABEL` and `ENV` instructions.",
+                    "The base image specified in the `FROM` instruction.",
+                    "The environment variables passed to the build process using `--build-arg`.",
+                    "The set of files at a specified location on the host machine that can be used by instructions like `COPY` and `ADD`."
+                ],
+                correct: 3,
+                explanation: "The build context is the set of files available to `COPY` and `ADD` instructions."
+            },
+            {
+                question: "What is the default tag applied to a container image if one is not specified during the build?",
+                options: [
+                    "`1.0`",
+                    "No tag is applied, and the image can only be referenced by its ID.",
+                    "`stable`",
+                    "`latest`"
+                ],
+                correct: 3,
+                explanation: "The default tag is `latest` if not specified."
+            },
+            {
+                question: "In a multistage Containerfile, how do you copy a file from a previous stage (named `builder`) into the final stage?",
+                options: [
+                    "`ADD builder:/path/to/file /destination`",
+                    "`COPY /path/in/builder /path/in/final`",
+                    "`COPY --from=builder /path/to/file /destination`",
+                    "`RUN cp --from=builder /path/to/file /destination`"
+                ],
+                correct: 2,
+                explanation: "Use `COPY --from=builder` to copy files from a previous stage."
+            },
+            {
+                question: "Why is it a security best practice to include `USER some-user` towards the end of a Containerfile?",
+                options: [
+                    "To ensure that the final container process runs as a non-privileged user, reducing the impact of a potential compromise.",
+                    "Because package installation with commands like `yum install` can only be run by non-root users.",
+                    "To make the container image smaller by removing the root user's home directory.",
+                    "To allow the container to access protected files on the host machine."
+                ],
+                correct: 0,
+                explanation: "Running as a non-privileged user reduces the impact of potential security compromises."
+            },
+            {
+                question: "What happens if a `VOLUME` instruction appears in a Containerfile, and subsequent instructions try to modify files within that volume's path?",
+                options: [
+                    "The changes are written to the volume and will be present in the final image.",
+                    "The instructions that modify the volume's path are ignored during the build.",
+                    "The changes are temporarily applied but are reverted before the final layer is committed.",
+                    "The build will fail with an error because the volume is read-only during the build."
+                ],
+                correct: 1,
+                explanation: "Instructions modifying the volume's path are ignored during the build."
+            },
+            {
+                question: "In the context of the copy-on-write filesystem, what must happen before a containerized process can modify a file that exists in a lower, read-only image layer?",
+                options: [
+                    "The process must request root privileges from the container runtime.",
+                    "The entire read-only layer containing the file is duplicated into a writable layer.",
+                    "The file is located in the highest layer and copied up to the container's writable runtime layer.",
+                    "The file must first be deleted from the read-only layer."
+                ],
+                correct: 2,
+                explanation: "The file is copied up to the container's writable layer before modification."
+            },
+            {
+                question: "Which `podman run` option would you use to create a named volume called `http-data` and mount it to `/var/www/html` inside the container?",
+                options: [
+                    "`--volume /var/www/html:http-data`",
+                    "`--mount type=bind,source=http-data,target=/var/www/html`",
+                    "`--mount type=volume,source=http-data,target=/var/www/html`",
+                    "`--volume /http-data:/var/www/html`"
+                ],
+                correct: 2,
+                explanation: "Use `--mount type=volume,source=http-data,target=/var/www/html` for named volumes."
+            },
+            {
+                question: "If you want to allow two different containers to share access to the same bind-mounted directory on an SELinux-enabled host, which option should you add to the mount?",
+                options: [
+                    "`:z`",
+                    "`:shared`",
+                    "`:Z`",
+                    "`:ro`"
+                ],
+                correct: 0,
+                explanation: "Use `:z` (lowercase) to allow sharing between multiple containers."
+            },
+            {
+                question: "What is the primary function of a base image in a Containerfile?",
+                options: [
+                    "To define the command that will be run when the container starts.",
+                    "To add metadata like labels and environment variables to the final image.",
+                    "To create a writable layer for the container to store runtime data.",
+                    "To provide the initial filesystem, Linux distribution, and preinstalled tools upon which all subsequent instructions are applied."
+                ],
+                correct: 3,
+                explanation: "The base image provides the initial filesystem and tools for subsequent instructions."
+            },
+            {
+                question: "You have two containers, `cont3` and `cont4`, on a Podman network named `mynet` that has DNS enabled. How would `cont3` access a web server running on port 8080 in `cont4`?",
+                options: [
+                    "It is not possible for containers to communicate directly; they must go through the host.",
+                    "`curl http://cont4:8080`",
+                    "`curl http://localhost:8082`",
+                    "`curl http://10.89.0.3:8080`"
+                ],
+                correct: 1,
+                explanation: "With DNS enabled, use `curl http://cont4:8080` to access the container by name."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let answered = false;
+
+        function initQuiz() {
+            document.getElementById('totalQuestions').textContent = quizQuestions.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const question = quizQuestions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            
+            const progress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            let html = `
+                <div class="question-card">
+                    <div class="question-number">Question ${currentQuestionIndex + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+            `;
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const selectedClass = userAnswers[currentQuestionIndex] === index ? 'selected' : '';
+                html += `
+                    <div class="option ${selectedClass}" onclick="selectOption(${index})" data-index="${index}">
+                        <div class="option-letter">${letters[index]}</div>
+                        <div class="option-text">${option}</div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+                <div class="navigation">
+                    <button class="btn-nav btn-prev" onclick="prevQuestion()" ${currentQuestionIndex === 0 ? 'disabled' : ''}>
+                        ← Previous
+                    </button>
+                    <button class="btn-nav btn-next" onclick="nextQuestion()" id="nextBtn">
+                        ${currentQuestionIndex === quizQuestions.length - 1 ? 'Show Results' : 'Next →'}
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('quizContent').innerHTML = html;
+            
+            // If already answered, show feedback
+            if (userAnswers[currentQuestionIndex] !== undefined) {
+                showFeedback(userAnswers[currentQuestionIndex]);
+            }
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            
+            userAnswers[currentQuestionIndex] = index;
+            answered = true;
+            
+            // Update UI
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                opt.classList.add('disabled');
+                
+                if (i === index) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            showFeedback(index);
+        }
+
+        function showFeedback(selectedIndex) {
+            const question = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            const feedback = document.getElementById('feedback');
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.add('disabled');
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                }
+                if (i === selectedIndex && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            feedback.className = `feedback show ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedback.innerHTML = isCorrect 
+                ? `✓ Correct! ${question.explanation}`
+                : `✗ Incorrect. The correct answer is ${['A', 'B', 'C', 'D'][question.correct]}. ${question.explanation}`;
+            
+            answered = true;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === undefined) {
+                alert('Please select an answer before continuing.');
+                return;
+            }
+            
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            let correctCount = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizQuestions[index].correct) {
+                    correctCount++;
+                }
+            });
+            
+            const percentage = Math.round((correctCount / quizQuestions.length) * 100);
+            let message = '';
+            let icon = '';
+            
+            if (percentage >= 90) {
+                message = 'Outstanding! You\'ve mastered this content!';
+                icon = '🏆';
+            } else if (percentage >= 70) {
+                message = 'Great job! You have a solid understanding!';
+                icon = '🌟';
+            } else if (percentage >= 50) {
+                message = 'Good effort! Review the chapters for better results.';
+                icon = '📚';
+            } else {
+                message = 'Keep studying! You\'ll get better with practice.';
+                icon = '💪';
+            }
+            
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('resultsContent').classList.remove('hidden');
+            document.getElementById('resultsContent').innerHTML = `
+                <div class="results-card">
+                    <div class="results-icon">${icon}</div>
+                    <div class="results-title">Quiz Complete!</div>
+                    <div class="results-score animate">${percentage}%</div>
+                    <div class="results-details">You got ${correctCount} out of ${quizQuestions.length} questions correct</div>
+                    <div class="results-message">${message}</div>
+                    <div class="results-actions">
+                        <button class="btn btn-secondary" onclick="restartQuiz()">Try Again</button>
+                        <a href="index.html" class="btn btn-primary">Back to Home</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            answered = false;
+            document.getElementById('quizContent').classList.remove('hidden');
+            document.getElementById('resultsContent').classList.add('hidden');
+            loadQuestion();
+        }
+
+        // Initialize quiz when page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
